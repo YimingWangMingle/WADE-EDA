@@ -17,7 +17,7 @@ WADE learns a **terminal reward and stepwise feedback** from expert comparisons 
 ## 🧩 Method Overview
 
 <p align="center">
-  <img src="assets/method-loop.svg" width="688" alt="Experts compare Galaxy exploration trajectories. WADE fits a trajectory reward and uses terminal and stepwise feedback to refine PPO and Qwen.">
+  <img src="assets/method-loop.svg" width="688" alt="An expert LLM judge compares Galaxy exploration trajectories. WADE fits a trajectory reward and uses terminal and stepwise feedback to refine PPO and Qwen.">
 </p>
 
 <a name="setup"></a>
