@@ -14,20 +14,9 @@ Two agents can explore the same galaxy table and uncover different insights. **W
 <a name="method"></a>
 ## 🧭 Method
 
-```mermaid
-flowchart TD
-    A["Paired Galaxy exploration trajectories"] --> B["Expert preferences"]
-    B --> C["Fit a trajectory reward"]
-    C --> D["Terminal reward + stepwise feedback"]
-    D --> E["RL: refine PPO"]
-    D --> F["LLM: refine Qwen with GRPO + LoRA"]
-    classDef data fill:#dbf3e8,stroke:#267055,color:#153d30
-    classDef feedback fill:#e9e2f7,stroke:#725599,color:#33244d
-    classDef agent fill:#fff0c6,stroke:#9b772d,color:#47340d
-    class A,B data
-    class C,D feedback
-    class E,F agent
-```
+<p align="center">
+  <img src="assets/method-loop.svg" width="688" alt="Experts compare Galaxy exploration trajectories. WADE fits a trajectory reward and uses terminal and stepwise feedback to refine PPO and Qwen.">
+</p>
 
 Both agents start with feedback fitted before training. **At the midpoint**, a fresh set of expert comparisons updates the feedback used in the second half.
 
