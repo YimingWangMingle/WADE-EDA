@@ -1,57 +1,27 @@
 <div align="center">
 
-<a href="https://wade-eda.pages.dev/"><img src="https://wade-eda.pages.dev/assets/wordmark.svg" alt="WADE" width="300"></a>
+<a href="https://wade-eda.pages.dev/"><img src="assets/readme-wordmark.svg" alt="WADE" width="960"></a>
 <p><strong>Learning User Intent for Interactive Data Exploration</strong></p>
 
 **[Visit the Project Website ↗](https://wade-eda.pages.dev/)**
 
-[Method](#method) · [Results](#results) · [Model Weights](#weights) · [Reproduce](#setup)
+[Method](#method) · [Installation](#setup) · [Data Preparation](#data) · [Run Experiments](#experiments) · [Weights](#weights)
 
 </div>
 
-Two agents can explore the same galaxy table and uncover different insights. **WADE learns which exploration trajectories experts prefer** and uses that signal to refine both a PPO policy and a Qwen language model.
+## 📌 Overview
+
+WADE learns a **terminal reward and stepwise feedback** from expert comparisons of exploration trajectories. We apply it to PPO and Qwen3.5-9B on the SDSS Galaxy table and refresh feedback once halfway through training.
 
 <a name="method"></a>
-## 🧭 Method
+## 🧩 Method Overview
 
 <p align="center">
   <img src="assets/method-loop.svg" width="688" alt="Experts compare Galaxy exploration trajectories. WADE fits a trajectory reward and uses terminal and stepwise feedback to refine PPO and Qwen.">
 </p>
 
-Both agents start with feedback fitted before training. **At the midpoint**, a fresh set of expert comparisons updates the feedback used in the second half.
-
-**AEWO handles execution, not reward learning.** It shares database work across concurrent exploration queries, reducing the number of physical scans needed to execute the same trajectories.
-
-<a name="results"></a>
-## 📊 Results
-
-**Insight discovery on SDSS Galaxy.** Recall@20 measures insight recovery over 20 exploration decisions. Compare each refined agent with its own baseline: PPO uses 20 sessions per seed across five seeds; Qwen uses 50 matched sessions.
-
-| Agent | Baseline Recall@20 | With WADE |
-|:--|--:|--:|
-| [RL · PPO](trajectory-data/rl-trajectories_insights.md) | 4.67% | **9.67%** |
-| [LLM · Qwen3.5-9B](trajectory-data/llm-trajectories_insights.md) | 18.67% (frozen) | **24.33%** |
-
-**Shared execution on matched trajectories.** Each cell shows **mean time over three runs / physical scans**. AEWO recorded the shortest time and the fewest scans at every tested concurrency.
-
-| Method | 4 concurrent | 8 concurrent | 12 concurrent |
-|:--|--:|--:|--:|
-| Independent execution | 11.36 s / 1,000 | 11.57 s / 1,000 | 11.64 s / 1,000 |
-| Exact-result caching | 5.16 s / 485 | 5.29 s / 485 | 5.89 s / 485 |
-| **AEWO** | **2.78 s / 316** | **2.84 s / 309** | **2.80 s / 309** |
-
-[Execution ablation archive](evaluation/aewo-execution-ablation.zip) · [Reward ablations](trajectory-data/reward-ablation-trajectories_insights.md) · [Galaxy distribution shift](trajectory-data/galaxy-distribution-shift-scores.md)
-
-<a name="weights"></a>
-## 📦 Model Weights
-
-| Agent | Artifact | How to use it |
-|:--|:--|:--|
-| **RL · PPO** | [PPO policies (.zip)](weights/WADE-RL-EDA-PPO-weights-only.zip) | Load the `policy.pth` for the desired training seed (0–4). |
-| **LLM · Qwen3.5-9B** | [LoRA adapter (.tar.gz)](weights/WADE-LLM-EDA-GRPO-LoRA-weights-only.tar.gz) | Load the adapter on the [pinned base model](https://huggingface.co/Qwen/Qwen3.5-9B/tree/c202236235762e1c871ad0ccb60c8ee5ba337b9a). Base weights are not included. |
-
 <a name="setup"></a>
-## 🛠️ Setup
+## ⚙️ Installation
 
 From the repository root, use Python 3.11 or 3.12 and Bash (Git Bash on Windows):
 
@@ -60,7 +30,8 @@ python -m pip install -e '.[dev]'
 python -m pytest -q rl-agents/tests llm-agents/grpo/test_grpo.py
 ```
 
-## 🌌 Galaxy Data
+<a name="data"></a>
+## 📦 Data Preparation
 
 Restore the Galaxy table (2,616,449 rows), verify its checksum and make it available to both agents:
 
@@ -75,7 +46,10 @@ for agent in rl-agents llm-agents; do
 done
 ```
 
-## 🎯 RL Experiments
+<a name="experiments"></a>
+## 🚀 Run Experiments
+
+### RL agent · PPO
 
 Train each policy for **204,800 interactions per seed** (seeds 0–4). PPO + WADE fits feedback before training and refreshes it at step 102,400. Each round collects 500 trajectory pairs across the five seeds. Evaluation uses 20 sessions per seed and 20 decisions per session.
 
@@ -96,7 +70,7 @@ run refine
 
 For plain PPO, use `run controls`. The runner also supports A2C, DQN and REINFORCE (`cpu`), and DORA and ATENA (`native`). The WADE transfer experiments use A2C, DORA and ATENA.
 
-## 💬 LLM Experiments
+### LLM agent · Qwen3.5-9B
 
 Install `python -m pip install -e '.[llm]'` and download the pinned [Qwen3.5-9B base model](https://huggingface.co/Qwen/Qwen3.5-9B/tree/c202236235762e1c871ad0ccb60c8ee5ba337b9a). The training launchers use Ascend, CANN and `torch_npu`; mount the base model at `/model` and the restored Galaxy directory at `/galaxy`.
 
@@ -104,7 +78,11 @@ For GRPO + LoRA + WADE, use `llm-agents/supervision/` to prepare initial feedbac
 
 Comparisons include frozen Qwen3.5 (0.8B, 4B and 9B), Gemma 3 4B IT, DeepAnalyze-8B and Qwen3.5-9B trained with execution feedback. Reward ablations compare fixed WADE feedback with curiosity and ATENA-style rewards.
 
-## 🗂️ Experiment Artifacts
+<a name="weights"></a>
+## 📁 Data and Weights
+
+- **RL weights.** Load the `policy.pth` for the desired training seed (0–4). [Download PPO policies](weights/WADE-RL-EDA-PPO-weights-only.zip)
+- **LLM weights.** Load the adapter on the pinned Qwen3.5-9B base model listed above. The archive contains only the adapter. [Download LoRA adapter](weights/WADE-LLM-EDA-GRPO-LoRA-weights-only.tar.gz)
 
 - **Expert review inputs:** [RL trajectories](rl-agents/main-method-expert-trajectories/) and [LLM trajectories](llm-agents/main-method-expert-trajectories/) contain the initial and midpoint pairs without labels: 500 RL pairs and 1,000 LLM pairs per round.
 - **Evaluation records:** [Trajectory data](trajectory-data/) includes insight recall and Galaxy distribution-shift results.
