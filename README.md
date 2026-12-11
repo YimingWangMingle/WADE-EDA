@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1>WADE</h1>
+<a href="https://wade-eda.pages.dev/"><img src="https://wade-eda.pages.dev/assets/wordmark.svg" alt="WADE" width="300"></a>
 <p><strong>Learning User Intent for Interactive Data Exploration</strong></p>
 
 **[Visit the Project Website ↗](https://wade-eda.pages.dev/)**
